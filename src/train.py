@@ -18,9 +18,8 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
 
-# --------------------------------------------------
+
 # Paths and S3 configuration
-# --------------------------------------------------
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
@@ -40,9 +39,7 @@ s3 = boto3.client(
 )
 
 
-# --------------------------------------------------
 # Data loading
-# --------------------------------------------------
 
 def read_s3_csv(bucket, key):
     response = s3.get_object(
@@ -70,9 +67,7 @@ def read_data(bucket, key, local_path=None):
         return df
 
 
-# --------------------------------------------------
 # Data preparation
-# --------------------------------------------------
 
 def prepare_data(df):
     X = df.drop(
@@ -93,19 +88,17 @@ def prepare_data(df):
     return X_train, X_test, y_train, y_test
 
 
-# --------------------------------------------------
 # Pipeline creation
-# --------------------------------------------------
 
 def create_pipeline(X_train):
 
     num_cols = X_train.select_dtypes(
         include="number"
-    ).columns
+    ).columns.tolist()
 
     cat_cols = X_train.select_dtypes(
         exclude="number"
-    ).columns
+    ).columns.tolist()
 
     num_pipeline = Pipeline([
         ("imputer", SimpleImputer(strategy="median")),
@@ -140,10 +133,7 @@ def create_pipeline(X_train):
 
     return pipe
 
-
-# --------------------------------------------------
 # Training and evaluation
-# --------------------------------------------------
 
 def train_model(pipe, X_train, y_train):
     pipe.fit(X_train, y_train)
@@ -160,10 +150,7 @@ def evaluate_model(pipe, X_test, y_test):
 
     print("RMSE:", np.round(rmse, 4))
 
-
-# --------------------------------------------------
 # Model saving
-# --------------------------------------------------
 
 def save_model(pipe):
     MODEL_PATH.parent.mkdir(
@@ -176,9 +163,7 @@ def save_model(pipe):
     print(f"Pipeline saved to: {MODEL_PATH}")
 
 
-# --------------------------------------------------
 # Main
-# --------------------------------------------------
 
 def main():
     df = read_data(
