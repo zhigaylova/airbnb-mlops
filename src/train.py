@@ -30,18 +30,16 @@ LOCAL_PATH = PROJECT_ROOT / "data" / "listing.csv"
 MODEL_PATH = PROJECT_ROOT / "model" / "model.pkl"
 
 
-s3 = boto3.client(
-    "s3",
-    endpoint_url="https://storage.yandexcloud.net",
-    aws_access_key_id=os.environ["S3_ACCESS_KEY_ID"],
-    aws_secret_access_key=os.environ["S3_SECRET_ACCESS_KEY"],
-    region_name="ru-central1",
-)
-
-
 # Data loading
 
 def read_s3_csv(bucket, key):
+    s3 = boto3.client(
+        "s3",
+        endpoint_url="https://storage.yandexcloud.net",
+        aws_access_key_id=os.environ["S3_ACCESS_KEY_ID"],
+        aws_secret_access_key=os.environ["S3_SECRET_ACCESS_KEY"],
+        region_name="ru-central1",
+    )
     response = s3.get_object(
         Bucket=bucket,
         Key=key
@@ -49,7 +47,6 @@ def read_s3_csv(bucket, key):
 
     df = pd.read_csv(response["Body"])
     return df
-
 
 def read_data(bucket, key, local_path=None):
     try:
