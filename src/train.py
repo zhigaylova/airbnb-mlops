@@ -11,7 +11,7 @@ from botocore.exceptions import BotoCoreError, ClientError
 
 from sklearn.compose import ColumnTransformer
 from sklearn.impute import SimpleImputer
-from sklearn.linear_model import LinearRegression
+from sklearn.linear_model import ElasticNet
 from sklearn.metrics import root_mean_squared_error
 from sklearn.model_selection import train_test_split
 from sklearn.pipeline import Pipeline
@@ -123,10 +123,12 @@ def create_pipeline(X_train):
     pipe = Pipeline([
         ("preprocessor", preprocessor),
         (
+        #лучшная модель по результам эксперимента
             "model",
-            LinearRegression(
-                fit_intercept=True,
-                n_jobs=-1
+            ElasticNet(
+                alpha=0.01,
+                l1_ratio=0.2,
+                max_iter=10000
             )
         )
     ])
