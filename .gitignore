@@ -2,9 +2,7 @@
 __pycache__/
 .ipynb_checkpoints/
 .env
-data/
 .DS_Store
 secretkeys.py
-model/
 mlartifacts/
 mlflow.db

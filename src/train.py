@@ -40,17 +40,28 @@ def read_s3_csv(bucket, key):
         aws_secret_access_key=os.environ["S3_SECRET_ACCESS_KEY"],
         region_name="ru-central1",
     )
-    response = s3.get_object(
-        Bucket=bucket,
-        Key=key
-    )
 
+    response = s3.get_object(Bucket=bucket, Key=key)
     df = pd.read_csv(response["Body"])
     return df
 
+
 def read_data(bucket, key, local_path=None):
+    access_key = os.getenv("S3_ACCESS_KEY_ID")
+    secret_key = os.getenv("S3_SECRET_ACCESS_KEY")
+
+    # Если ключей нет, используем локальный файл
+    if not access_key or not secret_key:
+        if local_path is None:
+            raise RuntimeError("S3 credentials are missing and no local file was provided.")
+
+        print("S3 credentials are missing. Reading local file.")
+        return pd.read_csv(local_path)
+
+    # Если ключи есть, пробуем загрузить данные из S3
     try:
         df = read_s3_csv(bucket, key)
+        print("Data loaded from S3.")
         return df
 
     except (BotoCoreError, ClientError, OSError) as e:
@@ -59,9 +70,7 @@ def read_data(bucket, key, local_path=None):
 
         print(f"S3 error: {type(e).__name__}: {e}")
         print(f"Reading local file: {local_path}")
-
-        df = pd.read_csv(local_path)
-        return df
+        return pd.read_csv(local_path)
 
 
 # Data preparation
